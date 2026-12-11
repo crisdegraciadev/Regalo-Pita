@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd6e7">
+<title>💌 Tengo algo para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6fa5; --pink-l: #ffd6e7; --lila: #b69cff; --ink: #4a3b5c; --soft: #8a7a9c;
+    --round: 'Fredoka', 'Nunito', system-ui, sans-serif;
+    --body: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100dvh; overflow-x: hidden; color: var(--ink); font-family: var(--body);
+    background: linear-gradient(165deg, #ffe3ee 0%, #f3dcff 50%, #dbe7ff 100%);
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  /* emojis flotando de fondo */
+  .floaty { position: fixed; bottom: -60px; font-size: 1.6rem; opacity: .55; pointer-events: none; z-index: 0; animation: rise linear infinite; }
+  @keyframes rise { to { transform: translateY(-120dvh) rotate(30deg); } }
+
+  section {
+    position: relative; z-index: 1; min-height: 100dvh; padding: 28px 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center;
+  }
+  h1, h2 { font-family: var(--round); }
+  .pill {
+    font: 700 .75rem var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--pink);
+    background: #fff; padding: 6px 14px; border-radius: 999px; box-shadow: 0 3px 0 #ffc2da;
+  }
+  .btn {
+    font: 600 1.15rem var(--round); color: #fff; padding: 16px 36px; border: 0; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(135deg, #ff8fb8, var(--pink)); box-shadow: 0 6px 0 #e04d86, 0 12px 24px #ff6fa555;
+    transition: transform .1s, box-shadow .1s, opacity .3s;
+  }
+  .btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #e04d86, 0 4px 10px #ff6fa555; }
+  .btn:disabled { opacity: .45; }
+  .btn.alt { background: #fff; color: var(--pink); box-shadow: 0 6px 0 #ffc2da; }
+  .wiggle { animation: wiggle 2.2s ease-in-out infinite; }
+  @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-4deg); } 90% { transform: rotate(4deg); } 95% { transform: rotate(-2deg); } }
+
+  /* ---------- SOBRE ---------- */
+  .env { position: relative; width: 280px; height: 180px; margin-top: 110px; perspective: 900px; cursor: pointer; }
+  .env-back { position: absolute; inset: 0; background: #ff8fb8; border-radius: 14px; }
+  .letter {
+    position: absolute; left: 16px; right: 16px; bottom: 8px; height: 165px; z-index: 1;
+    background: #fff; border-radius: 12px; padding: 22px 14px; box-shadow: 0 2px 10px #0001;
+    transition: transform .9s .45s cubic-bezier(.3, 1.3, .5, 1);
+  }
+  .letter small { color: var(--soft); font-weight: 600; }
+  .letter h1 { font-size: 1.8rem; color: var(--pink); margin: 4px 0; }
+  .env-front {
+    position: absolute; inset: 0; z-index: 2; border-radius: 14px;
+    background: linear-gradient(#ffb3cf, #ffa3c5); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  }
+  .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 62%; z-index: 3; transform-origin: top;
+    background: #ff9cc1; clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 14px 14px 0 0;
+    transition: transform .6s ease, z-index 0s .3s;
+  }
+  .seal {
+    position: absolute; left: 50%; top: 62%; z-index: 4; transform: translate(-50%, -50%);
+    font-size: 2.4rem; transition: .3s; animation: beat 1.2s ease-in-out infinite;
+  }
+  @keyframes beat { 50% { transform: translate(-50%, -50%) scale(1.15); } }
+  .env.open .flap { transform: rotateX(180deg); z-index: 0; }
+  .env.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(2); animation: none; }
+  .env.open .letter { transform: translateY(-120px); }
+  .env:not(.open) { animation: shake 2.5s ease-in-out infinite; }
+  @keyframes shake { 0%, 85%, 100% { transform: rotate(0); } 88% { transform: rotate(-3deg); } 92% { transform: rotate(3deg); } 96% { transform: rotate(-2deg); } }
+  .hint { font-weight: 800; color: var(--soft); animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  #after { display: flex; flex-direction: column; align-items: center; gap: 18px; animation: pop .6s ease; }
+  #after p { font-size: 1.1rem; line-height: 1.5; max-width: 310px; }
+  .invite { background: #ffffffcc; border-radius: 24px; padding: 20px 22px; max-width: 330px; box-shadow: 0 8px 24px #b69cff2e; }
+  #after .invite-main { font-size: 1.1rem; line-height: 1.5; }
+  .invite-sep { width: 50px; height: 3px; border-radius: 3px; background: #ffc2da; margin: 14px auto; }
+  #after .invite-sub { font-size: 1rem; font-weight: 600; color: var(--soft); }
+  @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(20px); } }
+
+  /* ---------- RULETA ---------- */
+  #game h2 { font-size: 1.7rem; }
+  #status { font-weight: 800; color: var(--soft); min-height: 1.4em; }
+  .tries { display: flex; gap: 8px; font-size: 1.4rem; }
+  .tries span { transition: .4s; }
+  .tries span.used { filter: grayscale(1); opacity: .35; transform: scale(.8); }
+
+  .wheel-box { position: relative; width: min(86vw, 360px); aspect-ratio: 1; }
+  .rim { position: absolute; inset: 0; border-radius: 50%; background: #fff; box-shadow: 0 14px 0 #f0c6dc, 0 24px 50px #b69cff55; }
+  .bulb {
+    position: absolute; width: 3.4%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+    background: var(--pink); animation: blink 1s infinite;
+  }
+  .bulb:nth-child(even) { background: var(--lila); animation-delay: .5s; }
+  .spinning .bulb { animation-duration: .2s; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .wheel { position: absolute; inset: 7%; border-radius: 50%; overflow: hidden; }
+  .label {
+    position: absolute; left: 50%; top: 0; height: 50%; width: 40px; margin-left: -20px;
+    transform-origin: bottom center; padding-top: 10%; font: 700 2rem var(--round); color: #fff;
+    text-shadow: 0 2px 0 #0002;
+  }
+  .pointer { position: absolute; top: -5%; left: 50%; z-index: 3; width: 15%; transform: translateX(-50%); transform-origin: 50% 25%; filter: drop-shadow(0 4px 3px #0003); }
+  .hub {
+    position: absolute; z-index: 2; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 2rem; box-shadow: 0 4px 0 #f0c6dc;
+  }
+
+  /* ---------- CARTA ---------- */
+  #modal {
+    position: fixed; inset: 0; z-index: 10; overflow-y: auto; padding: 30px 16px;
+    display: flex; background: #4a3b5c66; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: fade .3s;
+  }
+  @keyframes fade { from { opacity: 0; } }
+  .flip { perspective: 1400px; width: min(92vw, 380px); margin: auto; }
+  .inner { display: grid; transition: transform .9s cubic-bezier(.3, 1.4, .5, 1); transform-style: preserve-3d; animation: deal .6s cubic-bezier(.3, 1.4, .5, 1); }
+  @keyframes deal { from { transform: translateY(80px) rotate(-8deg) scale(.7); opacity: 0; } }
+  .inner.flipped { transform: rotateY(180deg); }
+  .face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 28px; padding: 28px 22px; position: relative; overflow: hidden; }
+  .back {
+    min-height: 440px; display: grid; place-items: center; border: 6px solid #fff;
+    background: radial-gradient(#ffffff55 2px, transparent 2.5px) 0 0 / 22px 22px, linear-gradient(135deg, #ff9cc1, #b69cff);
+    box-shadow: 0 20px 50px #4a3b5c55;
+  }
+  .back .q { font: 700 7rem var(--round); color: #fff; text-shadow: 0 6px 0 #0002; animation: bob 1.2s ease-in-out infinite; }
+  .inner .front { transform: rotateY(180deg); }
+  .front { background: #fff; box-shadow: 0 20px 50px #4a3b5c55; text-align: center; }
+  .front .emoji {
+    width: 110px; height: 110px; margin: 16px auto 12px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 3.8rem; background: var(--bg, #ffe3ee);
+  }
+  .front .photo { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 20px; margin-top: 16px; }
+  .front .emoji.badge { width: 76px; height: 76px; font-size: 2.6rem; margin-top: -38px; position: relative; border: 5px solid #fff; }
+  .front h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: 16px; }
+  .chips { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .chips div { background: #f7f2fb; border-radius: 14px; padding: 10px 14px; font-weight: 600; font-size: .95rem; text-align: left; }
+  .actions { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+  .front .btn { width: 100%; font-size: 1.05rem; }
+
+  /* ---------- PREMIO ---------- */
+  .win h2 { font-size: 2rem; color: var(--pink); margin: 6px 0 4px; }
+  .win .msg { color: var(--soft); font-weight: 600; line-height: 1.5; margin: 8px 0 20px; }
+  .ticket { border-radius: 20px; overflow: hidden; text-align: left; background: #fff7fb; border: 2px solid #ffd6e7; }
+  .ticket-head { background: linear-gradient(135deg, #ff9cc1, #b69cff); color: #fff; padding: 10px 16px; font: 600 .85rem var(--round); display: flex; justify-content: space-between; }
+  .route { display: flex; align-items: center; padding: 16px 16px 4px; }
+  .route .code { font: 700 2rem var(--round); }
+  .route small { display: block; font-size: .7rem; color: var(--soft); font-weight: 800; text-transform: uppercase; }
+  .route .plane { flex: 1; text-align: center; font-size: 1.4rem; position: relative; }
+  .route .plane::before { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; border-top: 2px dotted #ffb3cf; z-index: -1; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 16px 16px; }
+  .grid .full { grid-column: 1 / -1; }
+  .grid b { display: block; font-size: .68rem; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+  .grid span { font-weight: 800; }
+  .tear { border-top: 3px dashed #ffd6e7; margin: 0 12px; position: relative; }
+  .tear::before, .tear::after { content: ''; position: absolute; top: -13px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #ffd6e7; }
+  .tear::before { left: -25px; } .tear::after { right: -25px; }
+  .note { padding: 12px 16px 16px; font-size: .85rem; font-weight: 600; color: var(--soft); text-align: center; }
+  .countdown { display: flex; justify-content: center; gap: 8px; margin: 20px 0 4px; }
+  .countdown div { min-width: 64px; padding: 10px 4px; border-radius: 16px; background: #f7f2fb; }
+  .countdown strong { display: block; font: 700 1.5rem var(--round); color: var(--pink); }
+  .countdown small { font-size: .65rem; font-weight: 800; color: var(--soft); text-transform: uppercase; }
+
+  /* ---------- PANTALLAS FINALES ---------- */
+  .big-emoji { font-size: 5.5rem; animation: bob 1.6s ease-in-out infinite; }
+  .title { font-size: 1.9rem; line-height: 1.2; max-width: 330px; }
+  .text { font-size: 1.08rem; line-height: 1.5; max-width: 320px; }
+  #sad > *, .prize-card { animation: pop .6s ease both; }
+  #sad > :nth-child(2) { animation-delay: .15s; } #sad > :nth-child(3) { animation-delay: .3s; }
+  #sad > :nth-child(4) { animation-delay: .6s; } #sad > :nth-child(5) { animation-delay: 1.2s; }
+  #sad > :nth-child(6) { animation-delay: 1.8s; }
+  .gift-box { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .gift { font-size: 9rem; cursor: pointer; animation: wiggle 1.8s ease-in-out infinite; filter: drop-shadow(0 12px 16px #4a3b5c44); }
+  .gift.opening { animation: open 1.7s ease-in forwards; }
+  @keyframes open {
+    0%, 70% { transform: rotate(0) scale(1); }
+    10%, 30%, 50% { transform: rotate(-12deg) scale(1.1); }
+    20%, 40%, 60% { transform: rotate(12deg) scale(1.15); }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  .prize-card { width: min(92vw, 380px); }
+  .front .hero-photo { display: block; width: 100%; height: 200px; object-fit: cover; border-radius: 20px; margin-top: 16px; }
+
+  /* ---------- INFO DEL HOTEL ---------- */
+  #hotel-info { width: min(92vw, 380px); display: flex; flex-direction: column; gap: 18px; text-align: left; }
+  .hcard { background: #fff; border-radius: 26px; padding: 22px 20px; box-shadow: 0 10px 30px #b69cff33; animation: pop .6s ease both; }
+  .hcard:nth-child(2) { animation-delay: .15s; } .hcard:nth-child(3) { animation-delay: .3s; } .hcard:nth-child(4) { animation-delay: .45s; }
+  .hcard h3 { font: 700 1.3rem var(--round); margin-bottom: 14px; }
+  .gallery { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery figure { flex: 0 0 85%; scroll-snap-align: center; }
+  .gallery img { width: 100%; height: 200px; object-fit: cover; border-radius: 20px; display: block; }
+  .gallery figcaption { font-size: .85rem; font-weight: 700; color: var(--soft); margin-top: 6px; text-align: center; }
+  .hchips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hchips div { background: #f7f2fb; border-radius: 16px; padding: 12px; font-weight: 700; font-size: .88rem; line-height: 1.3; }
+  .hchips span { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+  .map { position: relative; display: block; border-radius: 20px; overflow: hidden; margin-bottom: 12px; box-shadow: inset 0 0 0 2px #f1e9f7; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .map .pin { animation: bob 1.4s ease-in-out infinite; }
+  .map-chip { position: absolute; right: 10px; bottom: 10px; background: #fff; color: var(--pink); font-weight: 800; font-size: .78rem; padding: 6px 12px; border-radius: 999px; box-shadow: 0 3px 0 #ffc2da; }
+  .addr { font-weight: 600; color: var(--soft); margin-bottom: 14px; }
+  .plans { list-style: none; }
+  .plans li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #f1e9f7; }
+  .plans li:last-child { border: 0; }
+  .plans .ico { flex: 0 0 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; background: var(--bg); }
+  .plans h4 { font: 600 1.02rem var(--round); margin-bottom: 2px; }
+  .plans p { font-size: .88rem; color: var(--soft); line-height: 1.4; }
+  .love { text-align: center; font: 600 1.3rem var(--round); color: var(--pink); padding: 10px 0 20px; }
+
+  #sound {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 20;
+    width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 3px 0 #f0c6dc; font-size: 1.1rem; cursor: pointer;
+  }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+</style>
+</head>
+<body>
+
+<button id="sound" aria-label="Sonido" hidden>🔊</button>
+<canvas id="fx"></canvas>
+
+<!-- SOBRE -->
+<section id="intro">
+  <div class="env" id="env">
+    <div class="env-back"></div>
+    <div class="letter">
+      <small>Para:</small>
+      <h1 id="hello"></h1>
+      <small>De: alguien que te quiere mucho 🫶</small>
+    </div>
+    <div class="env-front"></div>
+    <div class="flap"></div>
+    <div class="seal">💖</div>
+  </div>
+  <div class="hint" id="hint">Toca el sobre 👆</div>
+  <div id="after" hidden>
+    <div class="invite">
+      <p class="invite-main">🎉 ¡Has sido <b>seleccionada</b> para participar en <b>la ruleta de las experiencias</b>! 🎡✨</p>
+      <div class="invite-sep"></div>
+      <p class="invite-sub">Gira la ruleta y gana premios increíbles 🎁🤩</p>
+    </div>
+    <div class="pill">Tienes <span id="n-tries"></span> intentos</div>
+    <button class="btn wiggle" id="go">¡A jugar! 🎡</button>
+  </div>
+</section>
+
+<!-- RULETA -->
+<section id="game" hidden>
+  <div class="pill">La ruleta de las experiencias</div>
+  <h2>¿Qué te tocará? 👀</h2>
+  <div class="tries" id="tries"></div>
+  <div class="wheel-box" id="box">
+    <div class="rim" id="rim"></div>
+    <div class="wheel" id="wheel"></div>
+    <svg class="pointer" id="pointer" viewBox="0 0 40 46">
+      <path d="M20 44 C20 44 2 28 2 15 A9.5 9.5 0 0 1 20 9 A9.5 9.5 0 0 1 38 15 C38 28 20 44 20 44 Z" fill="#ff6fa5" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <div class="hub">🎁</div>
+  </div>
+  <div id="status"></div>
+  <button class="btn" id="spin">¡Girar!</button>
+</section>
+
+<!-- SIN PREMIOS -->
+<section id="sad" hidden>
+  <div class="big-emoji">😢</div>
+  <div class="pill">Fin del sorteo</div>
+  <h2 class="title">¡No quedan más experiencias!</h2>
+  <p class="text">Lo sentimos mucho, pero has rechazado todas las experiencias y ya no quedan más en la ruleta 💔</p>
+  <p class="text">Solo podemos ofrecerte un pequeño <b>premio de consolación</b>… 🤭</p>
+  <button class="btn wiggle" id="to-prize">Ver mi premio 🎁</button>
+</section>
+
+<!-- PREMIO -->
+<section id="prize" hidden>
+  <div id="gift-box" class="gift-box">
+    <div class="pill">Premio de consolación</div>
+    <div class="gift" id="gift">🎁</div>
+    <div class="hint" id="gift-hint">Toca el regalo para abrirlo 👆</div>
+  </div>
+  <div class="face front win prize-card" id="prize-card" hidden></div>
+
+  <!-- INFO DEL HOTEL (aparece debajo del billete) -->
+  <div id="hotel-info" hidden>
+    <div class="hcard">
+      <h3>📸 El hotel</h3>
+      <div class="gallery" id="gallery">
+      </div>
+    </div>
+
+    <div class="hcard">
+      <h3>🗺️ Dónde está</h3>
+      <a class="map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Silken+Rona+Dalba+Salamanca" aria-label="Abrir en Google Maps">
+        <svg viewBox="0 0 340 440" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="440" fill="#f6eefc"/>
+          <!-- manzanas -->
+          <g fill="#fff" opacity=".7">
+            <rect x="10" y="90" width="70" height="60" rx="10"/><rect x="146" y="10" width="50" height="46" rx="10"/>
+            <rect x="222" y="12" width="104" height="56" rx="10"/><rect x="228" y="110" width="98" height="64" rx="10"/>
+            <rect x="10" y="176" width="100" height="70" rx="10"/><rect x="146" y="112" width="44" height="60" rx="10"/>
+            <rect x="268" y="262" width="62" height="56" rx="10"/><rect x="10" y="270" width="80" height="50" rx="10"/>
+          </g>
+          <!-- calles (según el plano real) -->
+          <g stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none" id="calles">
+            <path d="M0 62 C60 56 120 58 200 84 L340 108"/>      <!-- Peña Primera / Rector Lucena -->
+            <path d="M206 0 L204 196"/>                          <!-- C. Zamora -->
+            <path d="M126 70 C124 140 122 200 128 260"/>         <!-- Íscar Peyra -->
+            <path d="M0 0 L40 40 C70 66 70 120 40 160"/>         <!-- zona Carmelitas -->
+            <path d="M330 0 C326 120 318 240 300 440"/>          <!-- Gran Vía -->
+            <path d="M206 270 C196 320 188 360 186 400"/>        <!-- Rúa Mayor -->
+            <path d="M0 246 C80 248 140 256 180 250"/>           <!-- C. del Prior -->
+            <path d="M238 220 L330 230"/>                        <!-- hacia el Mercado -->
+          </g>
+          <use href="#calles" stroke="#eadcf5" stroke-width="2"/>
+          <!-- río y puente -->
+          <path d="M-10 424 C80 404 160 440 240 418 S320 404 350 414" stroke="#bfe3ff" stroke-width="30" fill="none" stroke-linecap="round"/>
+          <path d="M104 402 L114 440" stroke="#d9b48f" stroke-width="9" stroke-dasharray="6 3"/>
+          <text x="250" y="436" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#6aa9d8">Río Tormes</text>
+          <text x="10" y="398" font-family="Nunito, sans-serif" font-weight="800" font-size="9.5" fill="#b08a63">Puente Romano</text>
+          <!-- Plaza de los Bandos -->
+          <rect x="166" y="78" width="34" height="26" rx="5" fill="#ffe9c7"/>
+          <text x="197" y="117" text-anchor="end" font-family="Nunito, sans-serif" font-weight="800" font-size="9" fill="#8a7a9c">Pl. de los Bandos</text>
+          <!-- Plaza Mayor -->
+          <rect x="176" y="198" width="62" height="62" rx="8" fill="#ffd96b"/>
+          <rect x="187" y="209" width="40" height="40" rx="4" fill="#fff3c4"/>
+          <text x="207" y="278" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12.5" font-weight="600" fill="#4a3b5c">Plaza Mayor</text>
+          <!-- Mercado -->
+          <circle cx="284" cy="232" r="12" fill="#ffe8d6"/><text x="284" y="237" text-anchor="middle" font-size="12">🧺</text>
+          <text x="284" y="256" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="9" fill="#8a7a9c">Mercado</text>
+          <!-- monumentos (al sur de la Plaza Mayor) -->
+          <g font-family="Nunito, sans-serif" font-weight="800" font-size="10" fill="#8a7a9c" text-anchor="middle">
+            <circle cx="200" cy="310" r="13" fill="#fff3c4"/><text x="200" y="315" font-size="13">🐚</text><text x="254" y="314">Casa Conchas</text>
+            <circle cx="150" cy="336" r="13" fill="#dcf7e6"/><text x="150" y="341" font-size="13">🐸</text><text x="98" y="340">Universidad</text>
+            <circle cx="196" cy="370" r="13" fill="#e3ecff"/><text x="196" y="375" font-size="13">⛪</text><text x="246" y="374">Catedrales</text>
+            <circle cx="136" cy="386" r="12" fill="#f3e6ff"/><text x="136" y="391" font-size="12">💕</text><text x="60" y="372">Huerto Calixto</text>
+          </g>
+          <!-- ruta a pie: hotel → Pl. Bandos → C. Zamora → Plaza Mayor -->
+          <path d="M92 70 C130 66 160 74 196 88 L204 104 L204 196" stroke="#ff6fa5" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>
+          <rect x="214" y="138" width="58" height="20" rx="10" fill="#fff"/>
+          <text x="243" y="152" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="10.5" fill="#ff6fa5">🚶 5 min</text>
+          <!-- hotel -->
+          <circle cx="80" cy="70" r="10" fill="#ff6fa5" opacity=".35"><animate attributeName="r" values="8;24;8" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0;.45" dur="2s" repeatCount="indefinite"/></circle>
+          <g class="pin"><path d="M80 70 C80 70 62 50 62 38 A9 9 0 0 1 80 32 A9 9 0 0 1 98 38 C98 50 80 70 80 70 Z" fill="#ff6fa5" stroke="#fff" stroke-width="3"/></g>
+          <rect x="22" y="80" width="118" height="22" rx="11" fill="#4a3b5c"/>
+          <text x="81" y="95" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="600" fill="#fff">¡Aquí dormimos! 🏨</text>
+          <!-- norte -->
+          <g transform="translate(300 30)"><circle r="14" fill="#fff"/><path d="M0 -9 L5 4 L0 1 L-5 4 Z" fill="#ff6fa5"/><text y="12" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="7" fill="#8a7a9c">N</text></g>
+        </svg>
+        <span class="map-chip">Abrir en Google Maps 📍</span>
+      </a>
+      <p class="addr">Plaza de San Juan Bautista, 12 · 37002 Salamanca</p>
+      <a class="btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Silken+Rona+Dalba+Salamanca" style="display:block;text-decoration:none;text-align:center">Cómo llegar 🚗</a>
+    </div>
+
+    <div class="hcard">
+      <h3>💡 Planes en Salamanca</h3>
+      <ul class="plans">
+        <li><div class="ico" style="--bg:#ffe3ee">🌙</div><div><h4>Plaza Mayor de noche</h4><p>Cuando se ilumina es preciosa. Paseo obligatorio.</p></div></li>
+        <li><div class="ico" style="--bg:#e3ecff">⛪</div><div><h4>Subir a las torres de la Catedral</h4><p>Ieronimus: las mejores vistas de la ciudad.</p></div></li>
+        <li><div class="ico" style="--bg:#dcf7e6">🐸</div><div><h4>Encontrar la rana</h4><p>Está escondida en la fachada de la Universidad. Dicen que da suerte.</p></div></li>
+        <li><div class="ico" style="--bg:#fff3c4">🐚</div><div><h4>Casa de las Conchas</h4><p>La fachada con más de 300 conchas.</p></div></li>
+        <li><div class="ico" style="--bg:#f3e6ff">💕</div><div><h4>Huerto de Calixto y Melibea</h4><p>El jardín de los enamorados, con vistas al río.</p></div></li>
+        <li><div class="ico" style="--bg:#ffe8d6">🍷</div><div><h4>Tapeo por la calle Van Dyck</h4><p>Pinchos y cañas para cerrar el día.</p></div></li>
+      </ul>
+    </div>
+
+    <footer class="love">Te quiero 💖</footer>
+  </div>
+</section>
+
+<!-- CARTA -->
+<div id="modal" hidden>
+  <div class="flip"><div class="inner" id="card">
+    <div class="face back" id="back"><div class="q">?</div></div>
+    <div class="face front" id="front"></div>
+  </div></div>
+</div>
+
+<script>
+// ═══════════════ EDITA AQUÍ ═══════════════
+const CONFIG = {
+  nombre:   'Pita Calderon',
+  hotel:    'Silken Rona Dalba ⭐⭐⭐',
+  ciudad:   'Salamanca',
+  codigo:   'SLM',                 // 3 letras del destino, tipo aeropuerto
+  fechas:   '19 – 20 Mar 2027',
+  fechaISO: '2027-03-19T14:00',    // para la cuenta atrás (check-in)
+  incluye:  'Noche en pleno centro + paseos por Salamanca 💕',
+  mensaje:  'No es Yakutia, pero algo es algo… 🙄',
+};
+
+// Fotos del hotel para la galería: [archivo, texto]. Añade las que quieras (deja el archivo en la carpeta).
+const FOTOS_HOTEL = [
+  ['hotel-fachada.jpg', 'La entrada del hotel'],
+  ['hotel-habitacion.jpg', 'Nuestra habitación'],
+  ['hotel-bano.jpg', 'El baño'],
+  ['hotel-comedor.jpg', 'El comedor (¿desayunamos? 🥐)'],
+  ['hotel-entrada.jpg', 'Recepción y bar La Cúpula'],
+];
+
+// Experiencias de broma, en este orden. Al rechazar la última aparece el premio de consolación (el de verdad).
+const EXPERIENCIAS = [
+  { emoji: '❄️', color: '#dff3ff', imagen: 'yakutia.webp', titulo: 'Escapada romántica a Yakutia', si: '¡Me encanta! 😍', mentira: '¡Si duermes con 5 mantas! 🛌',
+    detalles: ['🌡️ En enero hace un pelín de fresquito (-50º)', '⛄ ¡Perfecto para hacer muñecos de nieve!', '🐟 Para cenar sambong congelado'], boton: '¡Demasiado frío! 🥶' },
+  { emoji: '🦙', color: '#e6f3e1', imagen: 'alpaca.jpg', titulo: 'Safari en Yucatán', si: '¡Pucha, qué chido! 🤩', seguro: '¿Y el miedo al avión? ✈️😰', mentira: 'Mejor vamos al zoo Koki 🦙',
+    detalles: ['💞 ¡Para rememorar nuestro primer viaje!', '🦙 Vecinos: 3 llamas y una alpaca', '🍽️ Gran gastronomía: paloma y yuca'], boton: 'Ni loca. Otra vez 😤' },
+  { emoji: '🕋', color: '#fff1d6', imagen: 'meca.webp', titulo: 'Peregrinación a La Meca', si: '¡Allahu Akbar!', seguro: '¿De verdad? 🤨', mentira: 'Como mucho un kebab 🥙',
+    detalles: ['☀️ Temperatura agradable: 45 °C a la sombra', '🕊️ Viaje espiritual', '🧕 ¡Prepara tu ropa para la ocasión!'], boton: 'Rechazar… ninguna me gusta 😭' },
+];
+// ══════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+const COLORS = ['#ff9cc1', '#ffc29c', '#ffd96b', '#9be3b4', '#8fd8f0', '#a7b8ff', '#c9a7ff', '#ffa7e0'];
+const N = COLORS.length, SEG = 360 / N;
+let rot = 0, turn = 0;
+EXPERIENCIAS.forEach(e => { if (e.imagen) new Image().src = e.imagen; }); // precarga
+
+/* ---------- montaje ---------- */
+$('hello').textContent = CONFIG.nombre;
+$('n-tries').textContent = EXPERIENCIAS.length;
+$('wheel').style.background = 'conic-gradient(' + COLORS.map((c, i) => `${c} ${i * SEG}deg ${(i + 1) * SEG}deg`).join(',') + ')';
+COLORS.forEach((_, i) => {
+  const l = document.createElement('div');
+  l.className = 'label';
+  l.style.transform = `rotate(${(i + .5) * SEG}deg)`;
+  l.textContent = '?';
+  $('wheel').appendChild(l);
+});
+for (let i = 0; i < 20; i++) {
+  const a = i / 20 * Math.PI * 2, b = document.createElement('i');
+  b.className = 'bulb';
+  b.style.left = 50 + 46.5 * Math.sin(a) + '%';
+  b.style.top = 50 - 46.5 * Math.cos(a) + '%';
+  $('rim').appendChild(b);
+}
+$('tries').innerHTML = '<span>💖</span>'.repeat(EXPERIENCIAS.length);
+['💖', '✨', '🌸', '💫', '🎀', '🌷', '💕', '⭐'].forEach((e, i) => {
+  const f = document.createElement('div');
+  f.className = 'floaty'; f.textContent = e;
+  f.style.left = (i * 12.5 + Math.random() * 8) + 'vw';
+  f.style.animationDuration = 12 + Math.random() * 10 + 's';
+  f.style.animationDelay = -Math.random() * 20 + 's';
+  document.body.appendChild(f);
+});
+
+/* ---------- sonido (sintetizado, sin archivos) ---------- */
+let ac = null, soundOn = true;
+function tone(f, at, dur, type = 'sine', vol = .15) {
+  if (!ac || !soundOn) return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  pop:  () => { tone(600, 0, .12, 'sine', .2); tone(900, .06, .15, 'sine', .15); },
+  tick: () => tone(1500, 0, .03, 'triangle', .08),
+  fail: () => [440, 415, 392, 330].forEach((f, i) => tone(f, i * .3, i === 3 ? 1 : .28, 'triangle', .18)),
+  fanfare: () => { // ta-ta-ta-tááán 🎺
+    [[392, 0, .13], [392, .15, .13], [392, .3, .13], [523, .45, .3], [440, .78, .13], [523, .93, 1.2]]
+      .forEach(([f, at, d]) => { tone(f, at, d, 'square', .06); tone(f * 2, at, d, 'triangle', .05); });
+    [523, 659, 784].forEach(f => tone(f, .93, 1.4, 'sawtooth', .03));
+  },
+  win:  () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .1, 1.4, 'triangle', .12));
+                [1047, 1319, 1568].forEach(f => tone(f, .6, 2, 'sine', .07)); },
+  roll: () => { for (let i = 0; i < 24; i++) tone(120 + Math.random() * 40, i * .07, .08, 'triangle', .14); },
+};
+$('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? '🔊' : '🔇'; };
+
+/* ---------- sobre ---------- */
+$('env').onclick = () => {
+  if ($('env').classList.contains('open')) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  sfx.pop();
+  navigator.vibrate?.(40);
+  $('env').classList.add('open');
+  $('hint').hidden = true;
+  setTimeout(() => { $('after').hidden = false; }, 1300);
+};
+
+$('go').onclick = () => {
+  sfx.pop();
+  $('intro').hidden = true;
+  $('game').hidden = false;
+  $('sound').hidden = false;
+  $('status').textContent = 'Que la suerte te acompañe 🍀';
+};
+
+/* ---------- ruleta ---------- */
+$('spin').onclick = () => {
+  const last = turn === EXPERIENCIAS.length - 1;
+  $('spin').disabled = true;
+  $('status').textContent = last ? 'Último intento… 🤞🤞🤞' : 'Girandooo… 🌀';
+  $('box').classList.add('spinning');
+
+  // casilla aleatoria (todas son "?"), sin caer en el borde
+  const center = (Math.floor(Math.random() * N) + .5 + (Math.random() - .5) * .6) * SEG;
+  const from = rot;
+  const to = rot + 360 * (last ? 9 : 6) + ((360 - center - rot % 360) % 360 + 360) % 360;
+  const dur = last ? 7500 : 5000;
+  const t0 = performance.now();
+  let lastSeg = Math.floor(from / SEG);
+
+  (function frame(now) {
+    const t = Math.min((now - t0) / dur, 1);
+    rot = from + (to - from) * (1 - Math.pow(1 - t, 4));
+    $('wheel').style.transform = `rotate(${rot}deg)`;
+    const s = Math.floor(rot / SEG);
+    if (s !== lastSeg) {
+      lastSeg = s; sfx.tick();
+      $('pointer').animate([{ transform: 'translateX(-50%) rotate(-25deg)' }, { transform: 'translateX(-50%) rotate(0)' }], { duration: 140 });
+    }
+    t < 1 ? requestAnimationFrame(frame) : landed();
+  })(t0);
+};
+
+function landed() {
+  $('box').classList.remove('spinning');
+  $('tries').children[turn].classList.add('used');
+  navigator.vibrate?.(60);
+  const e = EXPERIENCIAS[turn++];
+  setTimeout(() => showBad(e, turn), 450);
+}
+
+function openCard(html, cls) {
+  $('front').className = 'face front ' + cls;
+  $('front').innerHTML = html;
+  $('card').classList.remove('flipped');
+  $('modal').hidden = false;
+  $('modal').scrollTop = 0;
+  $('card').style.animation = 'none'; $('card').offsetHeight; $('card').style.animation = '';
+}
+
+function showBad(e, n) {
+  openCard(`
+    <div class="pill" style="display:inline-block">Experiencia nº ${n}</div>
+    ${e.imagen ? `<img class="photo" src="${e.imagen}" alt="">` : ''}
+    <div class="emoji${e.imagen ? ' badge' : ''}" style="--bg:${e.color}">${e.emoji}</div>
+    <h2>${e.titulo}</h2>
+    <div class="chips">${e.detalles.map(d => `<div>${d}</div>`).join('')}</div>
+    <div class="actions">
+      ${e.si ? `<button class="btn" id="yes">${e.si}</button>` : ''}
+      <button class="btn alt" id="again">${e.boton}</button>
+    </div>`, '');
+  setTimeout(() => { sfx.pop(); $('card').classList.add('flipped'); }, 1000);
+  setTimeout(() => { sfx.fanfare(); navigator.vibrate?.([80, 60, 80]); }, 1900);
+  // "Me encanta": no cuela 😂 → primer toque pregunta, segundo la pilla; tiene que pulsar el otro botón
+  if (e.si) {
+    let taps = 0;
+    $('yes').onclick = () => {
+      taps++;
+      sfx.tick();
+      $('front').animate([{ transform: 'rotateY(180deg) translateX(0)' }, { transform: 'rotateY(180deg) translateX(-10px)' },
+        { transform: 'rotateY(180deg) translateX(10px)' }, { transform: 'rotateY(180deg) translateX(0)' }], { duration: 300 });
+      if (taps === 1) return $('yes').textContent = e.seguro || '¿Seguro, seguro? 🤨';
+      $('yes').textContent = e.mentira || 'Mentirosa 🤥';
+      $('yes').disabled = true;
+      $('again').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 3 });
+    };
+  }
+  $('again').onclick = () => {
+    sfx.pop();
+    if (turn === EXPERIENCIAS.length) return showSad();
+    $('modal').hidden = true;
+    $('spin').disabled = false;
+    $('spin').textContent = turn === EXPERIENCIAS.length - 1 ? 'Último intento 🙏' : 'Girar otra vez';
+    $('status').textContent = ['Uy… a ver ahora 😬', 'Esta vez seguro que sí… 🤔'][n - 1] || '';
+  };
+}
+
+/* ---------- fin: sin premios → consolación ---------- */
+function go(id) {
+  document.querySelectorAll('section').forEach(sec => sec.hidden = sec.id !== id);
+  $('modal').hidden = true;
+  scrollTo(0, 0);
+}
+
+function showSad() {
+  go('sad');
+  sfx.fail();
+}
+
+$('to-prize').onclick = () => { sfx.pop(); go('prize'); };
+
+$('gift').onclick = () => {
+  if ($('gift').classList.contains('opening')) return;
+  $('gift').classList.add('opening');
+  $('gift-hint').hidden = true;
+  sfx.roll();
+  navigator.vibrate?.([30, 40, 30, 40, 30, 40, 30]);
+  setTimeout(() => {
+    $('gift-box').hidden = true;
+    $('prize-card').hidden = false;
+    $('hotel-info').hidden = false;
+    sfx.win(); confetti(); navigator.vibrate?.([100, 50, 100, 50, 400]);
+    countdown();
+  }, 1700);
+};
+
+function fillPrize() {
+  $('prize-card').innerHTML = `
+    <div class="pill" style="display:inline-block">Premio de consolación</div>
+    <img class="hero-photo" src="hotel-habitacion.jpg" alt="Habitación del hotel">
+    <div class="emoji badge" style="--bg:#ffe3ee">🏨</div>
+    <h2>¡Un finde de hotel<br>para los dos!</h2>
+    <p class="msg">${CONFIG.mensaje}</p>
+    <div class="ticket">
+      <div class="ticket-head"><span>🎟️ Billete especial</span><span>Válido para 2</span></div>
+      <div class="route">
+        <div><div class="code">CASA</div><small>Salida</small></div>
+        <div class="plane">💕</div>
+        <div style="text-align:right"><div class="code">${CONFIG.codigo}</div><small>${CONFIG.ciudad}</small></div>
+      </div>
+      <div class="grid">
+        <div class="full"><b>Hotel</b><span>${CONFIG.hotel}</span></div>
+        <div><b>Fechas</b><span>${CONFIG.fechas}</span></div>
+        <div><b>Asiento</b><span>A mi lado 🫶</span></div>
+        <div><b>Check-in</b><span>Vie · 14:00</span></div>
+        <div><b>Check-out</b><span>Sáb · 12:00</span></div>
+        <div class="full"><b>Incluye</b><span>${CONFIG.incluye}</span></div>
+      </div>
+      <div class="tear"></div>
+      <div class="note">Haz captura y guárdalo bien 📸</div>
+    </div>
+    <a class="btn" href="escapada.ics" style="display:block;text-decoration:none;text-align:center;margin-top:18px">Añadir al calendario 📅</a>
+    <div class="countdown" id="cd"></div>
+    <p class="msg" style="margin:14px 0 0">¡Ve haciendo la maleta! 🧳✨</p>`;
+}
+fillPrize();
+$('gallery').innerHTML = FOTOS_HOTEL.map(([f, t]) => `<figure><img src="${f}" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
+
+/* ---------- cuenta atrás ---------- */
+function countdown() {
+  const target = new Date(CONFIG.fechaISO).getTime();
+  const draw = () => {
+    const d = Math.max(0, target - Date.now()) / 1000;
+    if (!d) { $('cd').innerHTML = '<div style="padding:10px 20px"><strong>¡Es hoy! 🥳</strong></div>'; return; }
+    const parts = [[Math.floor(d / 86400), 'días'], [Math.floor(d / 3600) % 24, 'horas'], [Math.floor(d / 60) % 60, 'min'], [Math.floor(d) % 60, 'seg']];
+    $('cd').innerHTML = parts.map(([v, l]) => `<div><strong>${String(v).padStart(2, '0')}</strong><small>${l}</small></div>`).join('');
+  };
+  draw(); setInterval(draw, 1000);
+}
+
+/* ---------- confeti ---------- */
+function confetti() {
+  const c = $('fx'), x = c.getContext('2d'), dpr = devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.scale(dpr, dpr);
+  const cols = [...COLORS, '#ff6fa5', '#ffffff'];
+  const P = Array.from({ length: 200 }, (_, i) => ({
+    x: innerWidth / 2, y: innerHeight * .45,
+    vx: (Math.random() - .5) * 18, vy: -Math.random() * 17 - 4,
+    w: 6 + Math.random() * 6, h: 9 + Math.random() * 8,
+    r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[i % cols.length],
+    heart: i % 6 === 0,
+  }));
+  x.textAlign = 'center'; x.font = '22px sans-serif';
+  const t0 = performance.now();
+  (function frame(now) {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of P) {
+      p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r);
+      if (p.heart) x.fillText('💖', 0, 0);
+      else { x.scale(1, Math.cos(now / 120 + p.r)); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      x.restore();
+    }
+    now - t0 < 6000 ? requestAnimationFrame(frame) : x.clearRect(0, 0, innerWidth, innerHeight);
+  })(t0);
+}
+</script>
+</body>
+</html>

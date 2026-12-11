@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//regalo//escapada//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:escapada-salamanca-20270319@regalo
+DTSTAMP:20261211T120000Z
+DTSTART:20270319T130000Z
+DTEND:20270320T110000Z
+SUMMARY:Escapada a Salamanca 💕
+LOCATION:Hotel Silken Rona Dalba\, Plaza de San Juan Bautista 12\, 37002 Salamanca
+DESCRIPTION:Check-in desde las 14:00 · Check-out hasta las 12:00.\n¡Ve haciendo la maleta! 🧳
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:¡En 3 días nos vamos a Salamanca! 💕
+TRIGGER:-P3D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:¡Mañana nos vamos a Salamanca! 🧳
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
