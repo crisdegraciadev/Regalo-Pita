@@ -217,6 +217,35 @@
     width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 3px 0 #f0c6dc; font-size: 1.1rem; cursor: pointer;
   }
   #fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+
+  /* ---------- AJUSTE A PANTALLA DE MÓVIL (iPhone 14 + barras de Safari ≈ 390×660) ----------
+     svh = alto con las barras de Safari visibles, así nada queda debajo de ellas */
+  section {
+    min-height: 100svh; gap: 16px;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+  }
+  .btn { padding: 14px 32px; }
+  /* intro */
+  .env { margin-top: 90px; }
+  #after { gap: 14px; }
+  .invite { padding: 14px 18px; }
+  .invite-sep { margin: 10px auto; }
+  /* ruleta: que quepa a lo alto */
+  #game h2 { font-size: 1.45rem; }
+  .wheel-box { width: min(86vw, 360px, 48svh); }
+  /* cartas */
+  #modal { padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+  .face { padding: 18px; }
+  .back { min-height: 300px; }
+  .front .photo { height: min(190px, 21svh); margin-top: 12px; }
+  .front .emoji.badge { width: 64px; height: 64px; font-size: 2.1rem; margin-top: -32px; }
+  .front h2 { font-size: 1.35rem; margin-bottom: 10px; }
+  .chips { gap: 6px; margin-bottom: 12px; }
+  .chips div { padding: 8px 12px; font-size: .88rem; }
+  .actions { gap: 10px; }
+  /* pantalla "sin premios" */
+  .big-emoji { font-size: 4.5rem; }
+  .title { font-size: 1.7rem; }
 </style>
 </head>
 <body>
@@ -291,6 +320,7 @@
       <h3>📸 El hotel</h3>
       <div class="gallery" id="gallery">
       </div>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.booking.com/hotel/es/ronadalba.es.html?checkin=2027-03-19&checkout=2027-03-20&group_adults=2&no_rooms=1" style="display:block;text-decoration:none;text-align:center;margin-top:16px">Ver en Booking 🔎</a>
     </div>
 
     <div class="hcard">
